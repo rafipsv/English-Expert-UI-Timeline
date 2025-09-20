@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flutter Project Timeline - 13 Days</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        /* Light Theme */
+        --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --bg-secondary: rgba(255, 255, 255, 0.95);
+        --bg-card: #ffffff;
+        --text-primary: #1a1a1a;
+        --text-secondary: #666666;
+        --accent-primary: #2196f3;
+        --accent-secondary: #1976d2;
+        --border-color: #e0e0e0;
+        --hover-bg: #f8f9ff;
+        --shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        --status-pending-bg: #fff3e0;
+        --status-pending-color: #f57c00;
+        --status-pending-border: #ffb74d;
+        --status-progress-bg: #e8f5e8;
+        --status-progress-color: #388e3c;
+        --status-progress-border: #81c784;
+        --status-completed-bg: #e1f5fe;
+        --status-completed-color: #0277bd;
+        --status-completed-border: #4fc3f7;
+      }
+
+      [data-theme="dark"] {
+        /* Dark Theme */
+        --bg-primary: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        --bg-secondary: rgba(30, 30, 50, 0.95);
+        --bg-card: #1e1e30;
+        --text-primary: #ffffff;
+        --text-secondary: #b0b0b0;
+        --accent-primary: #64b5f6;
+        --accent-secondary: #42a5f5;
+        --border-color: #404040;
+        --hover-bg: #252540;
+        --shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        --status-pending-bg: #2d1b00;
+        --status-pending-color: #ffb74d;
+        --status-pending-border: #f57c00;
+        --status-progress-bg: #0d2818;
+        --status-progress-color: #81c784;
+        --status-progress-border: #388e3c;
+        --status-completed-bg: #0a1821;
+        --status-completed-color: #4fc3f7;
+        --status-completed-border: #0277bd;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        background: var(--bg-primary);
+        min-height: 100vh;
+        padding: 20px;
+        transition: background 0.6s ease, color 0.6s ease, opacity 0.6s ease;
+      }
+
+      .theme-toggle {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        background: var(--accent-primary);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        cursor: pointer;
+        font-size: 24px;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow);
+        animation: float 3s ease-in-out infinite;
+      }
+
+      .theme-toggle:hover {
+        transform: scale(1.1);
+        background: var(--accent-secondary);
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        background: var(--bg-secondary);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        animation: slideUp 0.8s ease-out;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .header {
+        background: linear-gradient(
+          135deg,
+          var(--accent-primary) 0%,
+          var(--accent-secondary) 100%
+        );
+        color: white;
+        padding: 40px 30px;
+        text-align: center;
+        position: relative;
+      }
+
+      .header h1 {
+        font-size: clamp(24px, 5vw, 36px);
+        font-weight: 700;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        animation: glow 2s ease-in-out infinite alternate;
+      }
+
+      @keyframes glow {
+        from {
+          text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        to {
+          text-shadow: 0 2px 20px rgba(255, 255, 255, 0.3);
+        }
+      }
+
+      .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        padding: 30px;
+        background: var(--bg-card);
+      }
+
+      .stat-card {
+        background: linear-gradient(
+          135deg,
+          var(--accent-primary),
+          var(--accent-secondary)
+        );
+        color: white;
+        padding: 25px;
+        border-radius: 15px;
+        text-align: center;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeInUp 0.6s ease-out forwards;
+      }
+
+      .stat-card:nth-child(1) {
+        animation-delay: 0.1s;
+      }
+      .stat-card:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .stat-card:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      .stat-card:nth-child(4) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes fadeInUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .table-container {
+        overflow-x: auto;
+        max-height: 70vh;
+        background: var(--bg-card);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        color: var(--text-primary);
+      }
+
+      th {
+        background: linear-gradient(
+          135deg,
+          var(--accent-primary) 0%,
+          var(--accent-secondary) 100%
+        );
+        color: white;
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+
+      td {
+        padding: 15px;
+        border-bottom: 1px solid var(--border-color);
+        font-size: clamp(12px, 2vw, 14px);
+        transition: background 0.3s ease;
+      }
+
+      tr {
+        opacity: 0;
+        transform: translateX(-30px);
+        animation: slideInLeft 0.5s ease forwards;
+      }
+
+      @keyframes slideInLeft {
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      tr:hover {
+        background: var(--hover-bg);
+      }
+
+      .day-cell {
+        font-weight: 700;
+        background: linear-gradient(
+          135deg,
+          var(--accent-primary),
+          var(--accent-secondary)
+        );
+        color: white;
+        border-radius: 12px;
+        text-align: center;
+        min-width: 80px;
+        padding: 10px !important;
+      }
+
+      .status {
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-block;
+        text-align: center;
+        transition: all 0.3s ease;
+      }
+
+      .status.pending {
+        background: var(--status-pending-bg);
+        color: var(--status-pending-color);
+        border: 2px solid var(--status-pending-border);
+      }
+      .status.in-progress {
+        background: var(--status-progress-bg);
+        color: var(--status-progress-color);
+        border: 2px solid var(--status-progress-border);
+        animation: pulse 2s infinite;
+      }
+      .status.completed {
+        background: var(--status-completed-bg);
+        color: var(--status-completed-color);
+        border: 2px solid var(--status-completed-border);
+        animation: bounce 0.3s ease-in-out;
+      }
+
+      @keyframes pulse {
+        50% {
+          transform: scale(1.05);
+        }
+      }
+      @keyframes bounce {
+        50% {
+          transform: scale(1.15);
+        }
+      }
+
+      .footer {
+        background: var(--bg-card);
+        padding: 20px;
+        text-align: center;
+        color: var(--text-secondary);
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: var(--border-color);
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 10px 0;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--accent-primary),
+          var(--accent-secondary)
+        );
+        width: 0%;
+        transition: width 0.8s ease-in-out;
+      }
+
+      .reset-btn {
+        margin-top: 10px;
+        padding: 8px 15px;
+        border-radius: 8px;
+        border: none;
+        background: var(--accent-primary);
+        color: white;
+        cursor: pointer;
+        transition: background 0.3s ease;
+      }
+      .reset-btn:hover {
+        background: var(--accent-secondary);
+      }
+
+      @media (max-width: 768px) {
+        th,
+        td {
+          font-size: 12px;
+          padding: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body data-theme="light">
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+
+    <div class="container">
+      <div class="header">
+        <h1>🚀 Flutter Project Timeline</h1>
+        <p>13-Day Development Plan | 5 Hours Daily</p>
+      </div>
+
+      <div class="stats-container">
+        <div class="stat-card">
+          <div class="stat-number">13</div>
+          <div class="stat-label">Total Days</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">65</div>
+          <div class="stat-label">Total Hours</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">5</div>
+          <div class="stat-label">Hours/Day</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">0</div>
+          <div class="stat-label">Completed</div>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>Hours</th>
+              <th>Target</th>
+              <th>Task</th>
+              <th>Status</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="day-cell">Day 1</td>
+              <td>5 hrs</td>
+              <td>17-09-2025</td>
+              <td>
+                Project setup, dependencies, and initial UI structure design
+              </td>
+              <td><span class="status pending">Pending</span></td>
+              <td>Create folder structure & install packages</td>
+            </tr>
+            <tr>
+              <td class="day-cell">Day 2</td>
+              <td>5 hrs</td>
+              <td>18-09-2025</td>
+              <td>Authentication page design (Login/Signup)</td>
+              <td><span class="status pending">Pending</span></td>
+              <td>Create login & signup screens</td>
+            </tr>
+            <tr>
+              <td class="day-cell">Day 3</td>
+              <td>5 hrs</td>
+              <td>20-09-2025</td>
+              <td>Home page design & localization setup</td>
+              <td><span class="status pending">Pending</span></td>
+              <td>Create home screen & localization setup</td>
+            </tr>
+            <tr>
+              <td class="day-cell">Day 4</td>
+              <td>5 hrs</td>
+              <td>21-09-2025</td>
+              <td>Drawer related page design(Part 1)</td>
+              <td><span class="status pending">Pending</span></td>
+              <td>Create drawer screens</td>
+            </tr>
+            <tr>
+              <td class="day-cell">Day 5</td>
+              <td>5 hrs</td>
+              <td>22-09-2025</td>
+              <td>Drawer related page design(Part 2)</td>
+              <td><span class="status pending">Pending</span></td>
+              <td>Complete drawer screens</td>
+            </tr>
+            <tr>
+              <td class="day-cell">Day 6</td>
+              <td>5 hrs</td>
+              <td>23-09-2025</td>
+              <td>Create Quiz related pages design</td>
+              <td><span class="status pending">Pending</span></td>
+              <td>Create quiz screens</td>
+            </tr>
+            <tr>
+              <td class="day-cell">Day 7</td>
+              <td>5 hrs</td>
+              <td>24-09-2025</td>
+              <td>Game zone related pages design</td>
+              <td><span class="status pending">Pending</span></td>
+              <td>Create game zone screens</td>
+            </tr>
+            <tr>
+              <td class="day-cell">Day 8</td>
+              <td>5 hrs</td>
+              <td>25-09-2025</td>
+              <td>Exam related pages design (Part 1)</td>
+              <td><span class="status pending">Pending</span></td>
+              <td>Create exam screens (Part 1)</td>
+            </tr>
+            <tr>
+              <td class="day-cell">Day 9</td>
+              <td>5 hrs</td>
+              <td>27-09-2025</td>
+              <td>Exam related pages design (Part 2)</td>
+              <td><span class="status pending">Pending</span></td>
+              <td>Create exam screens (Part 2)</td>
+            </tr>
+            <tr>
+              <td class="day-cell">Day 10</td>
+              <td>5 hrs</td>
+              <td>28-09-2025</td>
+              <td>State management setup</td>
+              <td><span class="status pending">Pending</span></td>
+              <td>Create state management</td>
+            </tr>
+            <tr>
+              <td class="day-cell">Day 11</td>
+              <td>5 hrs</td>
+              <td>29-09-2025</td>
+              <td>State Management Implementation</td>
+              <td><span class="status pending">Pending</span></td>
+              <td>Implement state management</td>
+            </tr>
+            <tr>
+              <td class="day-cell">Day 12</td>
+              <td>5 hrs</td>
+              <td>30-09-2025</td>
+              <td>Remaining tasks(If any)</td>
+              <td><span class="status pending">Pending</span></td>
+              <td>Complete the remaining tasks</td>
+            </tr>
+            <tr>
+              <td class="day-cell">Day 13</td>
+              <td>5 hrs</td>
+              <td>01-10-2025</td>
+              <td>Test And Deliver APK</td>
+              <td><span class="status pending">Pending</span></td>
+              <td>Test and deliver the APK</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="footer">
+        <h3>📊 Project Overview</h3>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <p>
+          <strong>Total Estimated Hours:</strong> 65 |
+          <strong>Daily Target:</strong> 5 hrs
+        </p>
+        <button class="reset-btn" id="resetProgress">🔄 Reset Progress</button>
+      </div>
+    </div>
+
+    <script>
+      const themeToggle = document.getElementById("themeToggle");
+      const body = document.body;
+      const savedTheme = localStorage.getItem("theme") || "light";
+      body.setAttribute("data-theme", savedTheme);
+      updateThemeIcon(savedTheme);
+
+      themeToggle.addEventListener("click", () => {
+        const currentTheme = body.getAttribute("data-theme");
+        const newTheme = currentTheme === "light" ? "dark" : "light";
+        body.setAttribute("data-theme", newTheme);
+        localStorage.setItem("theme", newTheme);
+        updateThemeIcon(newTheme);
+        themeToggle.style.transform = "rotate(360deg)";
+        setTimeout(() => (themeToggle.style.transform = "rotate(0deg)"), 300);
+      });
+
+      function updateThemeIcon(theme) {
+        themeToggle.textContent = theme === "light" ? "🌙" : "☀️";
+      }
+
+      let completedTasks = 0;
+      const totalTasks = 13;
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const statusElements = document.querySelectorAll(".status");
+        const progressBar = document.getElementById("progressBar");
+        const completedStat = document.querySelector(
+          ".stat-card:last-child .stat-number"
+        );
+        const savedStatuses =
+          JSON.parse(localStorage.getItem("taskStatuses")) || {};
+
+        statusElements.forEach((status, index) => {
+          const taskKey = `task-${index}`;
+          if (savedStatuses[taskKey])
+            applyStatus(status, savedStatuses[taskKey], false);
+          status.addEventListener("click", function () {
+            const current = this.textContent.trim();
+            const next =
+              current === "Pending"
+                ? "In Progress"
+                : current === "In Progress"
+                ? "Completed"
+                : "Pending";
+            applyStatus(this, next, true);
+            savedStatuses[taskKey] = next;
+            localStorage.setItem("taskStatuses", JSON.stringify(savedStatuses));
+          });
+        });
+
+        function applyStatus(el, newStatus, animate) {
+          let cls = "pending";
+          if (newStatus === "In Progress") cls = "in-progress";
+          if (newStatus === "Completed") cls = "completed";
+          el.textContent = newStatus;
+          el.className = `status ${cls}`;
+          if (animate) {
+            el.style.transform = "scale(1.2)";
+            setTimeout(() => (el.style.transform = "scale(1)"), 200);
+            if (newStatus === "Completed") createFloatingEmoji(el, "🎉");
+          }
+          updateProgress();
+        }
+
+        function updateProgress() {
+          completedTasks = Array.from(statusElements).filter(
+            (el) => el.textContent.trim() === "Completed"
+          ).length;
+          progressBar.style.width = `${(completedTasks / totalTasks) * 100}%`;
+          completedStat.textContent = completedTasks;
+          if (completedTasks === totalTasks)
+            setTimeout(
+              () => alert("🎉 Congratulations! All tasks completed! 🎉"),
+              300
+            );
+        }
+
+        function createFloatingEmoji(el, emoji) {
+          const floating = document.createElement("div");
+          floating.textContent = emoji;
+          floating.style.cssText = `position:absolute;font-size:24px;pointer-events:none;z-index:1000;animation:floatUp 1.5s ease-out forwards;`;
+          const rect = el.getBoundingClientRect();
+          floating.style.left = `${rect.left + rect.width / 2}px`;
+          floating.style.top = `${rect.top - 10}px`;
+          document.body.appendChild(floating);
+          setTimeout(() => floating.remove(), 1500);
+        }
+
+        const style = document.createElement("style");
+        style.textContent = `@keyframes floatUp { 0%{opacity:1;transform:translateY(0)scale(1);}100%{opacity:0;transform:translateY(-80px)scale(1.4);} }`;
+        document.head.appendChild(style);
+
+        document
+          .getElementById("resetProgress")
+          .addEventListener("click", () => {
+            localStorage.removeItem("taskStatuses");
+            statusElements.forEach((el) => applyStatus(el, "Pending", false));
+            updateProgress();
+          });
+
+        updateProgress();
+      });
+
+      window.addEventListener("load", () => {
+        document.body.style.opacity = 0;
+        setTimeout(() => (document.body.style.opacity = 1), 50);
+      });
+    </script>
+  </body>
+</html>
